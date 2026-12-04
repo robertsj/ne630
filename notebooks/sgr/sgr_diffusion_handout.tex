@@ -1,0 +1,79 @@
+\documentclass{ne630handout}
+\input{case_data}
+\sisetup{group-digits=integer,retain-unity-mantissa=false}
+\hypersetup{pdftitle={NE 630 - One-group diffusion in a cylindrical cell}}
+\fancyhead[R]{\sffamily\small Group condensation}
+\fancyfoot[C]{}
+\AddToHook{shipout/before}{\ifnum\value{page}>1
+  \PackageError{sgr}{Handout exceeds one page}{Check the layout of the case data.}\fi}
+\begin{document}
+{\fontsize{20}{24}\selectfont\bfseries One-group diffusion in a cylindrical cell\par}
+Use the three-group spectrum in each material to construct a one-group model of a
+sodium-cooled, graphite-moderated fuel element.
+
+\Sec{1}{Define the four radial regions}
+\begin{minipage}[t]{.49\linewidth}
+\vspace{0pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Region $i$ & $r_{\rm in}$ (cm) & $r_{\rm out}$ (cm) & $V_i$ (cm$^3$) \\
+\midrule
+\GeometryRows
+\bottomrule
+\end{tabular*}
+\end{minipage}\hfill
+\begin{minipage}[t]{.47\linewidth}
+\vspace{0pt}\RaggedRight
+The OpenMC cell has a square exterior of pitch $P=\Pitch$ cm.
+Use $R=P/\sqrt{\pi}$ to preserve its area. Both inner regions contain sodium.
+The fuel is homogenized TRISO in zirconium.\par
+\HeightNote\par
+Fuel contains \Enrichment\,at.\% $^{235}$U in uranium.
+\end{minipage}
+
+\Sec{2}{Read the regional group constants}
+\GroupBounds\par
+$\phi_{ig}$ is the volume-averaged, group-integrated flux in \FluxUnit.
+Cross sections are material totals in cm$^{-1}$ and $D_g=1/(3\Sigma_{{\rm tr},g})$ is in cm.
+$\Sigma_s$ includes all outgoing energies.
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{.99\linewidth}{@{\extracolsep{\fill}}llrrrrrrr@{}}
+\toprule
+Region & $g$ & $\phi_{ig}$ & $\Sigma_{\rm tr}$ & $D_g$ & $\Sigma_a$ & $\Sigma_s$ & $\Sigma_f$ & $\nu\Sigma_f$ \\
+\midrule
+\GroupRows
+\bottomrule
+\end{tabular*}
+\end{center}
+{\small\RunNote\par}
+\SamplingNote
+
+\Sec{3}{Collapse the spectrum and form the diffusion equation}
+For $X\in\{\Sigma_{\rm tr},\Sigma_a,\nu\Sigma_f\}$, weight by group flux within a region.
+Include volume when homogenizing the whole cell.
+\[
+  \overline X_i = \frac{\sum_g\phi_{ig} X_{ig}}{\sum_g\phi_{ig}},
+  \qquad D_i=\frac{1}{3\overline{\Sigma}_{{\rm tr},i}},
+  \qquad \overline X_{\rm cell}=\frac{\sum_{i,g} V_i\phi_{ig} X_{ig}}{\sum_{i,g} V_i\phi_{ig}} .
+\]
+With fission as the multiplying source, the axisymmetric equation in each region is
+\[
+ -\frac{1}{r}\frac{\partial}{\partial r}\!\left(rD_i\frac{\partial\phi}{\partial r}\right)
+ \AxialTerm + \overline\Sigma_{a,i}\phi =
+ \frac{(\overline{\nu\Sigma_f})_i}{k}\,\phi .
+\]
+At the axis, $\partial_r\phi=0$. Match $\phi$ and $J_r=-D_i\partial_r\phi$ across each interface.
+\BoundaryNote
+
+\vfill
+\begin{tcolorbox}[handout base,colback=wcprimary!4,colframe=wcprimary!35]
+\textbf{Record your one-group constants}\par\smallskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}
+& Irradiation zone & Coolant & Fuel & Graphite \\
+$\overline\Sigma_a$ (cm$^{-1}$) & \rule{.86in}{.3pt} & \rule{.86in}{.3pt} & \rule{.86in}{.3pt} & \rule{.86in}{.3pt} \\
+$(\overline{\nu\Sigma_f})$ (cm$^{-1}$) & \rule{.86in}{.3pt} & \rule{.86in}{.3pt} & \rule{.86in}{.3pt} & \rule{.86in}{.3pt} \\
+$D$ (cm) & \rule{.86in}{.3pt} & \rule{.86in}{.3pt} & \rule{.86in}{.3pt} & \rule{.86in}{.3pt}
+\end{tabular*}
+\end{tcolorbox}
+\end{document}

@@ -148,8 +148,11 @@ available for that lesson.
      - —
      - `YouTube video <https://www.youtube.com/watch?v=DMLRWho-pZs>`__
    * - **Lesson 38** — Perturbation Theory and Reactor Control
-     - —
-     - `YouTube video <https://www.youtube.com/watch?v=DF3mdGZ_P8M>`__
+     - [`SGR PDF <_static/notebooks/sgr/sgr_diffusion_handout.pdf>`__][`TeX <_static/notebooks/sgr/sgr_diffusion_handout.tex>`__]
+     - `SGR notebook <_static/notebooks/sgr/sgr_driver.ipynb>`__ |middot|
+       `sgr.py <_static/notebooks/sgr/sgr.py>`__ |middot|
+       `Complete SGR bundle <_static/notebooks/sgr/sgr_materials.zip>`__ |middot|
+       `YouTube video <https://www.youtube.com/watch?v=DF3mdGZ_P8M>`__
    * - **Lesson 39** — Testing When Diffusion Is Good Enough
      - —
      - `YouTube video <https://www.youtube.com/watch?v=akfZqLH-l20>`__
@@ -167,6 +170,16 @@ pandas and Matplotlib.
 
 For Lesson 28, save the kinetics module beside your notebook or script. It
 requires NumPy and SciPy; running the module directly also uses Matplotlib.
+
+For Lesson 38 (December 4), download and extract the complete SGR bundle,
+keeping its folders intact: the notebook also needs
+`sgr_handout.py <_static/notebooks/sgr/sgr_handout.py>`__.
+See the `SGR setup instructions <_static/notebooks/sgr/README.txt>`__ for OpenMC,
+data-library, and XeLaTeX requirements. For standalone TeX compilation, also
+download `case_data.tex <_static/notebooks/sgr/case_data.tex>`__ and the
+`SGR handout class <_static/notebooks/sgr/ne630handout.cls>`__ into the same folder.
+The PDF uses the default demonstration sampling; it leaves the one-group
+constants blank for students to calculate.
 
 Handout source and support files
 --------------------------------

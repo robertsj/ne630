@@ -6,10 +6,16 @@ Requires OpenMC >= 0.14 (Python package and executable), compatible continuous-e
 neutron and thermal-scattering data, NumPy, pandas, Matplotlib, ipywidgets,
 and IPython. Set OPENMC_CROSS_SECTIONS for your data library.
 
-The notebook imports sgr.py and sgr_handout.py from its own folder.
-Export handout requires XeLaTeX and the supplied course class at
-handouts/ne630handout.cls (two directories above the notebook folder).
-The source bundle preserves that required layout. Power is normalized with
+The student notebook needs only sgr.py beside sgr_driver.ipynb; it does not
+import sgr_handout.py or require a PDF backend or TeX installation. After a
+run it displays the worksheet-equivalent pandas table: region, group, volume,
+flux, Sigma_tr, D, Sigma_a, Sigma_s, Sigma_f, and nu-Sigma_f (12 rows).
+The full-precision DataFrame is three_group_data, including transport_sd.
+Save it with: three_group_data.to_csv("sgr_three_group_data.csv", index=False)
+
+The optional instructor PDF helper and TeX files remain in the bundle.
+Only regenerating a PDF uses XeLaTeX and handouts/ne630handout.cls.
+Power is normalized with
 neutron-only kappa-fission tallies: recoverable fission energy is deposited
 locally. Photon data are not required. Non-fission heating and photon energy
 redistribution/escape are omitted.
@@ -28,9 +34,10 @@ Windows verification (December 5, 2026)
 -------------------------------------
 Tested with the NE 630 Windows installation (OpenMC 0.15.4.dev215) in
 JupyterLab and Chrome: full widget controls, Run OpenMC, geometry/spectrum
-plots, and all 12 regional-data rows. Default k_eff = 1.5698 +/- 0.0075.
+plots, and all 12 regional-data rows, including transport and diffusion.
+The student notebook was verified without sgr_handout.py or XeLaTeX. Default k_eff = 1.5698 +/- 0.0075.
 Launch OpenMC JupyterLab and select "Python (OpenMC for NE 630)" if prompted
-for a kernel. Run all cells; keep sgr.py and sgr_handout.py beside the notebook.
+for a kernel. Run all cells; keep sgr.py beside the notebook.
 
 The default analysis_threads=4 is harmless on the serial Windows build:
 OpenMC ignores the -s 4 request and runs serially. The warning is hidden by

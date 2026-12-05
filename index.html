@@ -247,12 +247,15 @@ pandas and Matplotlib.</p>
 <p>For Lesson 28, save the kinetics module beside your notebook or script. It
 requires NumPy and SciPy; running the module directly also uses Matplotlib.</p>
 <p>For Lesson 38 (December 4), download and extract the complete SGR bundle,
-keeping its folders intact: the notebook also needs
-<a class="reference external" href="_static/notebooks/sgr/sgr_handout.py">sgr_handout.py</a>.
-See the <a class="reference external" href="_static/notebooks/sgr/README.txt">SGR setup instructions</a> for OpenMC,
-data-library, and XeLaTeX requirements. For standalone TeX compilation, also
-download <a class="reference external" href="_static/notebooks/sgr/case_data.tex">case_data.tex</a> and the
-<a class="reference external" href="_static/notebooks/sgr/ne630handout.cls">SGR handout class</a> into the same folder.
+keeping <code class="docutils literal notranslate"><span class="pre">sgr.py</span></code> beside the notebook. The notebook displays the full
+three-group worksheet table directly, including transport cross sections
+and diffusion coefficients. No PDF backend or TeX installation is required;
+<code class="docutils literal notranslate"><span class="pre">three_group_data</span></code> provides the full-precision pandas DataFrame and CSV export.
+See the <a class="reference external" href="_static/notebooks/sgr/README.txt">SGR setup instructions</a> for OpenMC
+and data-library requirements. The optional instructor
+<a class="reference external" href="_static/notebooks/sgr/sgr_handout.py">PDF helper</a> uses XeLaTeX. For standalone
+TeX compilation, download <a class="reference external" href="_static/notebooks/sgr/case_data.tex">case_data.tex</a>
+and the <a class="reference external" href="_static/notebooks/sgr/ne630handout.cls">SGR handout class</a> into the same folder.
 The PDF uses the default demonstration sampling; it leaves the one-group
 constants blank for students to calculate.</p>
 </section>

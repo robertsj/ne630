@@ -159,8 +159,8 @@ def _build_model(r_i, r_c, r_f, P, H, outer_bc, f):
                               settings=settings, plots=openmc.Plots([plot]))
 
 
-def make_tallies(model, shells):
-    """Build the flux and heating tallies and the material-domain MGXS libraries."""
+def make_tallies(model, shells, *, score_power=False):
+    """Build flux, optional local fission-energy tallies, and material-domain MGXS libraries."""
     tallies = openmc.Tallies()
     mats = model.materials
     neutron = [openmc.ParticleFilter(["neutron"])] if model.settings.photon_transport else []
@@ -199,11 +199,12 @@ def make_tallies(model, shells):
                     tallies.append(tally, merge=True)
         libraries[scheme] = library
 
-    if model.settings.photon_transport:
-        # All particles, all energies. Fission heating is already included.
+    if score_power:
+        # Recoverable fission energy, deposited at the fission site. No photon data needed.
+        # Keep the deposition tally names/results keys for notebook compatibility.
         for name, filters in (("regional deposition", [spatial]), ("total deposition", [])):
             tally = openmc.Tally(name=name)
-            tally.filters, tally.scores = filters, ["heating"]
+            tally.filters, tally.scores = [*neutron, *filters], ["kappa-fission"]
             tallies.append(tally)
     # Share equal filters so the XML exporter can keep their original IDs.
     filters_by_value = {}
@@ -395,7 +396,11 @@ def check_linear_power(q_prime_kw_cm):
 
 
 def normalize_to_linear_power(results, q_prime_kw_cm):
-    """Scale an eigenvalue flux shape to the element's height-averaged deposited power.
+    """Scale an eigenvalue flux shape to the element's height-averaged local fission power.
+
+    The kappa-fission score treats recoverable fission energy as locally deposited;
+    it excludes non-fission heating and photon redistribution or escape. The legacy
+    deposition/heating keys contain this local fission-energy approximation.
 
     Results from a power-normalized calculation retain their original per-source
     tallies. Changing q_prime_kw_cm therefore requires no further transport. Flux
@@ -404,10 +409,10 @@ def normalize_to_linear_power(results, q_prime_kw_cm):
     check_linear_power(q_prime_kw_cm)
     raw = results.get("per_source", results)
     if "total_deposition_ev" not in raw:
-        raise ValueError("Calculate with q_prime_kw_cm to score coupled energy deposition.")
+        raise ValueError("Calculate with q_prime_kw_cm to score local kappa-fission energy.")
     energy = raw["total_deposition_ev"]
     if not np.isfinite(energy) or energy <= 0:
-        raise ValueError("Total deposited energy per source must be finite and positive.")
+        raise ValueError("Total local fission energy per source must be finite and positive.")
     # Infinite-height fluxes were volume-normalized using a 1 cm reference slice.
     length = raw["params"]["H"] or 1.0
     power_w = 1000 * q_prime_kw_cm * length
@@ -427,9 +432,9 @@ def normalize_to_linear_power(results, q_prime_kw_cm):
 
 
 def calculate(params=None, *, sampling=None, u235_fraction=None, q_prime_kw_cm=None):
-    """Score per-source neutron data, or coupled deposition and physical flux at q′ (kW/cm)."""
-    coupled_heating = q_prime_kw_cm is not None
-    if coupled_heating:
+    """Score neutron data, optionally normalized to local kappa-fission power at q′ (kW/cm)."""
+    score_power = q_prime_kw_cm is not None
+    if score_power:
         check_linear_power(q_prime_kw_cm)
     geometry = default_geometry() | (params or {})
     counts = default_sampling() | (sampling or {})
@@ -456,15 +461,16 @@ def calculate(params=None, *, sampling=None, u235_fraction=None, q_prime_kw_cm=N
     model.settings.batches = counts["generations"]
     model.settings.inactive = counts["inactive"]
     model.settings.statepoint = {"batches": [counts["generations"]]}
-    model.settings.photon_transport = coupled_heating
-    model.tallies, libraries = make_tallies(model, shells)
+    model.settings.photon_transport = False
+    model.tallies, libraries = make_tallies(model, shells, score_power=score_power)
     with TemporaryDirectory(prefix="sgr-openmc-") as folder:
         statepoint = model.run(cwd=folder, threads=analysis_threads, output=False)
         with openmc.StatePoint(statepoint) as sp:
             data = read_results(sp, libraries, radii, geometry["P"], geometry["H"])
-            if coupled_heating:
+            if score_power:
                 dep = sp.get_tally(name="regional deposition")
                 total = sp.get_tally(name="total deposition")
+                data["power_normalization"] = "kappa-fission"
                 data["total_deposition_ev"] = total.mean.item()
                 data["total_deposition_sd_ev"] = total.std_dev.item()
                 data["deposition"] = pd.DataFrame({
@@ -472,7 +478,7 @@ def calculate(params=None, *, sampling=None, u235_fraction=None, q_prime_kw_cm=N
                     "1σ (eV/source)": dep.std_dev.ravel(),
                 })
     raw = dict(params=geometry, sampling=counts, u235_fraction=fraction, **data)
-    return normalize_to_linear_power(raw, q_prime_kw_cm) if coupled_heating else raw
+    return normalize_to_linear_power(raw, q_prime_kw_cm) if score_power else raw
 
 
 if __name__ == "__main__":

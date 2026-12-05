@@ -23,3 +23,16 @@ ne630handout.cls together and run:
 xelatex -no-shell-escape -interaction=nonstopmode -halt-on-error sgr_diffusion_handout.tex
 Run twice for cross references. The class uses installed TeX packages and falls
 back to TeX Gyre fonts when Myriad Pro is unavailable. No fonts are redistributed.
+
+Windows verification (December 5, 2026)
+-------------------------------------
+Tested with the NE 630 Windows installation (OpenMC 0.15.4.dev215) in
+JupyterLab and Chrome: full widget controls, Run OpenMC, geometry/spectrum
+plots, and all 12 regional-data rows. Default k_eff = 1.5698 +/- 0.0075.
+Launch OpenMC JupyterLab and select "Python (OpenMC for NE 630)" if prompted
+for a kernel. Run all cells; keep sgr.py and sgr_handout.py beside the notebook.
+
+The default analysis_threads=4 is harmless on the serial Windows build:
+OpenMC ignores the -s 4 request and runs serially. The warning is hidden by
+output=False. Tests with 4, 1, and None gave identical numerical results.
+Use analysis_threads=None if you want to omit the thread request entirely.

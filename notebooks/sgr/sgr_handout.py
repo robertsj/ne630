@@ -56,7 +56,7 @@ def _case_fields(results, table):
                 rf"{counts['inactive']:,} inactive and {counts['generations'] - counts['inactive']:,} active. "
                 rf"$k_{{\rm eff}}={results['k']:.2uL}$ (1$\sigma$).")
     if powered:
-        run_note += rf" Deposited $q'={_number(results['q_prime_kw_cm'])}\,\mathrm{{kW/cm}}$."
+        run_note += rf" Local fission power $q'={_number(results['q_prime_kw_cm'])}\,\mathrm{{kW/cm}}$."
     if incomplete:
         sampling_note = (r"\textbf{Incomplete sampling.} Increase histories before condensing a region "
                          r"with zero total flux or a missing positive-weight constant.")
